@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Graphics DLL version tracker (upscaling, frame gen, low latency, ray tracing, physics, debug)",
-    "last_updated": "2026-11-23",
+    "last_updated": "2026-11-30",
     "schema_version": "2.0"
   },
   "entries": [
@@ -43,7 +43,7 @@
         }
       },
       "active_source": "github:microsoft/DirectX-Headers",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "D3D12Core.dll": {
           "version": "1.620.2.0",
@@ -89,28 +89,25 @@
       ],
       "versions": {
         "stable": {
-          "version": "1.3.0",
-          "date": "2025-06-27"
+          "version": "1.4.0",
+          "date": "1900-01-01"
         },
-        "prerelease": {
-          "version": "1.4.0-preview2-2606.904",
-          "date": "2026-06-16"
-        }
+        "prerelease": null
       },
       "active_source": "nuget:Microsoft.Direct3D.DirectStorage",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "dstorage.dll": {
-          "version": "1.3.2506.2501",
+          "version": "1.4.2611.2305",
           "date": null,
-          "source": "nuget:Microsoft.Direct3D.DirectStorage/1.3.0:native/bin/x64/dstorage.dll",
-          "key": "nuget:microsoft.direct3d.directstorage:1.3.0|native/bin/x64/[^/]+\\.dll"
+          "source": "nuget:Microsoft.Direct3D.DirectStorage/1.4.0:native/bin/x64/dstorage.dll",
+          "key": "nuget:microsoft.direct3d.directstorage:1.4.0|native/bin/x64/[^/]+\\.dll"
         },
         "dstoragecore.dll": {
-          "version": "1.3.2506.2501",
+          "version": "1.4.2611.2305",
           "date": null,
-          "source": "nuget:Microsoft.Direct3D.DirectStorage/1.3.0:native/bin/x64/dstoragecore.dll",
-          "key": "nuget:microsoft.direct3d.directstorage:1.3.0|native/bin/x64/[^/]+\\.dll"
+          "source": "nuget:Microsoft.Direct3D.DirectStorage/1.4.0:native/bin/x64/dstoragecore.dll",
+          "key": "nuget:microsoft.direct3d.directstorage:1.4.0|native/bin/x64/[^/]+\\.dll"
         }
       }
     },
@@ -153,7 +150,7 @@
         }
       },
       "active_source": "github:microsoft/DirectXShaderCompiler",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "dxcompiler.dll": {
           "version": "1.9.2609.5",
@@ -190,7 +187,7 @@
         "prerelease": null
       },
       "active_source": "nuget:directxtk_desktop_win10",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "pix",
@@ -228,7 +225,7 @@
         "prerelease": null
       },
       "active_source": "nuget:WinPixEventRuntime",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "WinPixEventRuntime.dll": {
           "version": "1.0.2403.8001",
@@ -268,7 +265,7 @@
         "prerelease": null
       },
       "active_source": "github:GPUOpen-LibrariesAndSDKs/AGS_SDK",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "amd_ags_x64.dll": {
           "version": "6.3.1.0",
@@ -305,7 +302,7 @@
         "prerelease": null
       },
       "active_source": "github:GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "fidelityfx-sdk",
@@ -344,7 +341,7 @@
         "prerelease": null
       },
       "active_source": "github:GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "amd_fidelityfx_denoiser_dx12.dll": {
           "version": "1.2.1.4555",
@@ -420,7 +417,7 @@
         "prerelease": null
       },
       "active_source": "github:GPUOpen-LibrariesAndSDKs/AntiLag2-SDK",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "streamline",
@@ -463,7 +460,7 @@
         "prerelease": null
       },
       "active_source": "github:NVIDIA-RTX/Streamline",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "sl.common.dll": {
           "version": "2.14.16.0",
@@ -574,7 +571,7 @@
         "prerelease": null
       },
       "active_source": "github:NVIDIA/DLSS",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "nvngx_dlss.dll": {
           "version": "310.9.16.0",
@@ -635,7 +632,7 @@
         "prerelease": null
       },
       "active_source": "github:NVIDIA-RTX/Streamline",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "sl.pcl.dll": {
           "version": "2.14.16.0",
@@ -675,7 +672,7 @@
         "prerelease": null
       },
       "active_source": "github-commits:NVIDIA/nvapi",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "nis",
@@ -698,7 +695,7 @@
         "prerelease": null
       },
       "active_source": "github:NVIDIAGameWorks/NVIDIAImageScaling",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "rtxgi",
@@ -721,7 +718,7 @@
         "prerelease": null
       },
       "active_source": "github:NVIDIA-RTX/RTXGI",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "rtxdi",
@@ -744,7 +741,7 @@
         "prerelease": null
       },
       "active_source": "github:NVIDIA-RTX/RTXDI",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "physx",
@@ -774,7 +771,7 @@
         "prerelease": null
       },
       "active_source": "github:NVIDIA-Omniverse/PhysX",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "xess",
@@ -810,7 +807,7 @@
         "prerelease": null
       },
       "active_source": "github:intel/xess",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "libxell.dll": {
           "version": "1.3.2.10",
@@ -863,7 +860,7 @@
         "prerelease": null
       },
       "active_source": "scraping-json:https://vulkan.lunarg.com/sdk/latest.json",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "swiftshader",
@@ -879,14 +876,14 @@
       ],
       "versions": {
         "stable": {
-          "version": "708e9e7",
-          "date": "2026-11-10",
+          "version": "391ec38",
+          "date": "2026-11-25",
           "rolling": true
         },
         "prerelease": null
       },
       "active_source": "github-commits:google/swiftshader",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "openal-soft",
@@ -919,7 +916,7 @@
         "prerelease": null
       },
       "active_source": "github:kcat/openal-soft",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "soft_oal.dll": {
           "version": "1.25.1.0",
@@ -976,7 +973,7 @@
         "prerelease": null
       },
       "active_source": "github:ValveSoftware/steam-audio",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "phonon.dll": {
           "version": "4.8.1.0",
@@ -1021,7 +1018,7 @@
         "prerelease": null
       },
       "active_source": "nuget:Microsoft.XAudio2.Redist",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "xaudio2_9redist.dll": {
           "version": "1.0.2504.10003",
@@ -1052,7 +1049,7 @@
         "prerelease": null
       },
       "active_source": "github:mackron/miniaudio",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "soloud",
@@ -1075,7 +1072,7 @@
         "prerelease": null
       },
       "active_source": "github:jarikomppa/soloud",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "nrd",
@@ -1100,7 +1097,7 @@
         "prerelease": null
       },
       "active_source": "github:NVIDIA-RTX/NRD",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "nri",
@@ -1124,7 +1121,7 @@
         "prerelease": null
       },
       "active_source": "github:NVIDIA-RTX/NRi",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "nvrhi",
@@ -1140,14 +1137,14 @@
       ],
       "versions": {
         "stable": {
-          "version": "bf0bbd9",
-          "date": "2026-10-28",
+          "version": "648f745",
+          "date": "2026-11-12",
           "rolling": true
         },
         "prerelease": null
       },
       "active_source": "github-commits:NVIDIA-RTX/NVRHI",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "vulkan-memory-allocator",
@@ -1170,7 +1167,7 @@
         "prerelease": null
       },
       "active_source": "github:GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "bullet-physics",
@@ -1193,7 +1190,7 @@
         "prerelease": null
       },
       "active_source": "github:bulletphysics/bullet3",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "openxr",
@@ -1225,7 +1222,7 @@
         "prerelease": null
       },
       "active_source": "github:KhronosGroup/OpenXR-SDK",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "openxr_loader.dll": {
           "version": "1.1.65.0",
@@ -1265,7 +1262,7 @@
         "prerelease": null
       },
       "active_source": "github:baldurk/renderdoc",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "renderdoc.dll": {
           "version": "1.47.0.0",
@@ -1309,7 +1306,7 @@
         "prerelease": null
       },
       "active_source": "pe-version:https://aka.ms/vs/17/release/vc_redist.x64.exe",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "fmod",
@@ -1396,7 +1393,7 @@
         "prerelease": null
       },
       "active_source": "github:NVIDIAGameWorks/PhysX",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "PhysXDevice64.dll": {
           "version": "18.12.7.1",
@@ -1441,7 +1438,7 @@
         "prerelease": null
       },
       "active_source": "nuget:Microsoft.AI.DirectML",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "DirectML.dll": {
           "version": "1.15.4.0",
@@ -1483,7 +1480,7 @@
         }
       },
       "active_source": "nuget:Microsoft.Direct3D.WARP",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "d3d10warp.dll": {
           "version": "1.0.22.0",
@@ -1523,7 +1520,7 @@
         "prerelease": null
       },
       "active_source": "nuget:Microsoft.GameInput",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "GameInputRedist.dll": {
           "version": "4.1.315.0",
@@ -1553,13 +1550,13 @@
       ],
       "versions": {
         "stable": {
-          "version": "3.1.1",
-          "date": "2026-09-15"
+          "version": "3.2",
+          "date": "2026-11-26"
         },
         "prerelease": null
       },
       "active_source": "github:doitsujin/dxvk",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "vkd3d-proton",
@@ -1584,7 +1581,7 @@
         "prerelease": null
       },
       "active_source": "github:HansKristian-Work/vkd3d-proton",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "openvr",
@@ -1608,7 +1605,7 @@
         "prerelease": null
       },
       "active_source": "github:ValveSoftware/openvr",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     },
     {
       "id": "sdl3",
@@ -1640,7 +1637,7 @@
         "prerelease": null
       },
       "active_source": "github:libsdl-org/SDL",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-11-30",
       "dll_versions": {
         "SDL3.dll": {
           "version": "3.4.20.0",
@@ -1674,7 +1671,7 @@
         "prerelease": null
       },
       "active_source": "github:optiscaler/OptiScaler",
-      "last_checked": "2026-11-23"
+      "last_checked": "2026-11-30"
     }
   ]
 }
