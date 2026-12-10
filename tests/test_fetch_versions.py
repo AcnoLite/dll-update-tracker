@@ -5,6 +5,7 @@ Run with: python -m unittest discover -s tests
 
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -177,6 +178,46 @@ class GithubCommitsTest(unittest.TestCase):
     def test_no_match_returns_none(self):
         with mock.patch.object(fv.net, "github_json", return_value=self.COMMITS):
             self.assertIsNone(fv.fetch_github_commits({"repo": "o/r", "regex": r"^v(\d+)"}))
+
+
+    def test_empty_optional_group_is_not_a_version(self):
+        commits = [commit("aaaaaaa1111", "Merge branch", "2026-11-10T00:00:00Z"),
+                   commit("bbbbbbb2222", "R615 SDK", "2026-11-01T00:00:00Z")]
+        with mock.patch.object(fv.net, "github_json", return_value=commits):
+            result = fv.fetch_github_commits({"repo": "o/r", "regex": r"^(R\d+)?"})
+        self.assertEqual(result, {"version": "R615", "date": "2026-11-01"})
+
+
+class RegexVersionTest(unittest.TestCase):
+    def test_group_one_when_the_pattern_has_a_group(self):
+        self.assertEqual(fv.regex_version(re.search(r"v(\d+\.\d+)", "FMOD v2.03")), "2.03")
+
+    def test_whole_match_without_a_group(self):
+        # scraping-html used to raise "no such group" here.
+        self.assertEqual(fv.regex_version(re.search(r"\d+\.\d+", "FMOD v2.03")), "2.03")
+
+    def test_no_match_or_empty_group_is_none(self):
+        self.assertIsNone(fv.regex_version(None))
+        self.assertIsNone(fv.regex_version(re.search(r"(\d*)", "abc")))
+
+
+class NugetDateTest(unittest.TestCase):
+    def test_pages_without_inline_items_are_fetched(self):
+        index = {"items": [
+            {"@id": "https://x/page/0.json", "lower": "1.0.0", "upper": "1.5.0"},
+            {"@id": "https://x/page/1.json", "lower": "1.6.0", "upper": "2.0.0-Preview"},
+        ]}
+        page = {"items": [{"catalogEntry": {"version": "2.0.0-Preview", "published": "2026-03-04T10:00:00+00:00"}}]}
+        with mock.patch.object(fv.net, "get_json", side_effect=[index, page]) as api:
+            date = fv._get_nuget_date("Big.Package", "2.0.0-preview")
+        self.assertEqual(date, "2026-03-04")
+        self.assertEqual(api.call_args_list[1].args[0], "https://x/page/1.json")
+
+    def test_inline_items_need_no_extra_request(self):
+        index = {"items": [{"items": [{"catalogEntry": {"version": "1.2.0", "published": "2026-01-02T00:00:00Z"}}]}]}
+        with mock.patch.object(fv.net, "get_json", return_value=index) as api:
+            self.assertEqual(fv._get_nuget_date("P", "1.2.0"), "2026-01-02")
+        self.assertEqual(api.call_count, 1)
 
 
 class SourceDispatchTest(unittest.TestCase):
