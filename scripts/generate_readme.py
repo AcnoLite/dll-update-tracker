@@ -132,13 +132,21 @@ def main():
     with open(tracker_path, "r", encoding="utf-8") as f:
         tracker = json.load(f)
 
-    today = datetime.now(UTC).strftime("%d/%m/%Y")
+    # The date of the last fetch, as on the site; not the date this script ran.
+    last_updated = tracker.get("_meta", {}).get("last_updated")
+    if last_updated:
+        last_updated = datetime.fromisoformat(last_updated).strftime("%d/%m/%Y")
+    else:
+        last_updated = datetime.now(UTC).strftime("%d/%m/%Y")
     entries = tracker.get("entries", [])
 
-    # Group by vendor
+    # Group by vendor. A missing or unknown vendor goes under Other, as on the
+    # site, so that no entry is left out of the README.
     by_vendor = {}
     for e in entries:
-        v = e.get("vendor", "other")
+        v = e.get("vendor")
+        if v not in VENDOR_LABELS:
+            v = "other"
         by_vendor.setdefault(v, []).append(e)
 
     total = len(entries)
@@ -149,7 +157,7 @@ def main():
 
     lines = []
     lines.append("# DLL Update Tracker\n")
-    lines.append(f"> Last updated: **{today}**")
+    lines.append(f"> Last updated: **{last_updated}**")
     lines.append(f"> **{total}** SDKs/technologies tracked | **{with_stable}** stable | **{with_pre}** pre-release | **{auto}** auto-tracked | **{dll_versions}** DLL file versions")
     lines.append(">")
     lines.append("> Automatic tracking of graphics, audio and tools DLLs (upscaling, frame gen, low latency, ray tracing, physics, debug, audio middleware).")
