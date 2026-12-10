@@ -59,6 +59,15 @@ class GithubReleasesTest(unittest.TestCase):
         self.assertEqual(stable["version"], "1.9.2609")
         self.assertEqual(pre["version"], "1.10.2605.37")
 
+    def test_release_candidate_is_dropped_once_its_final_release_ships(self):
+        # "1.2.0-rc.2" has more digits than "1.2.0": it must still rank with it.
+        stable, pre = self.fetch([
+            release("v1.2.0", "2026-02-01T00:00:00Z"),
+            release("v1.2.0-rc.2", "2026-01-01T00:00:00Z", prerelease=True),
+        ])
+        self.assertEqual(stable["version"], "1.2.0")
+        self.assertIsNone(pre)
+
     def test_tag_without_digits_is_ignored(self):
         # OpenAL Soft case: a "utils" tooling release flagged as prerelease.
         stable, pre = self.fetch([
@@ -135,6 +144,14 @@ class GithubTagsTest(unittest.TestCase):
             stable, pre = fv.fetch_github_tags("o/r")
         self.assertEqual(stable["version"], "1.0.0")
         self.assertEqual(pre["version"], "1.1.0-rc1")
+
+    def test_release_candidate_tag_of_the_stable_version_is_dropped(self):
+        refs = [{"ref": f"refs/tags/{t}"} for t in ["v1.2.0", "v1.2.0-rc1", "v1.1.0"]]
+        commit = {"commit": {"committer": {"date": "2026-01-01T00:00:00Z"}}}
+        with mock.patch.object(fv.net, "github_json", side_effect=[refs, commit]):
+            stable, pre = fv.fetch_github_tags("o/r")
+        self.assertEqual(stable["version"], "1.2.0")
+        self.assertIsNone(pre)
 
 
 def commit(sha, message, date):

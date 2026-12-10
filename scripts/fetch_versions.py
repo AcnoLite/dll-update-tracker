@@ -50,12 +50,22 @@ def version_key(version):
     return tuple(int(n) for n in re.findall(r"\d+", version))
 
 
+def release_line(version):
+    """Numeric parts of a version without its prerelease suffix, so that a
+    release candidate ranks with its final release: "1.2.0-rc1" -> (1, 2, 0).
+
+    version_key keeps every digit, which would rank "1.2.0-rc1" above "1.2.0".
+    """
+    return version_key(parse_version(version).split("-", 1)[0])
+
+
 def is_outdated_prerelease(stable, prerelease):
     """A prerelease is outdated when it was published before the latest stable
     and does not belong to a higher version line.
 
-    Example: Steam Audio 2.0-beta.20 (2021) vs 4.8.1 (2026) is outdated, but
-    DXC 1.10 preview (August) vs 1.9 stable patch (September) is not.
+    Example: Steam Audio 2.0-beta.20 (2021) vs 4.8.1 (2026) is outdated, and
+    so is 1.2.0-rc.2 once 1.2.0 ships, but DXC 1.10 preview (August) vs 1.9
+    stable patch (September) is not.
     """
     if not stable or not prerelease:
         return False
@@ -63,7 +73,7 @@ def is_outdated_prerelease(stable, prerelease):
         return False
     if prerelease["date"] > stable["date"]:
         return False
-    return version_key(prerelease["version"]) <= version_key(stable["version"])
+    return release_line(prerelease["version"]) <= release_line(stable["version"])
 
 
 # ─── GitHub Releases ──────────────────────────────────────────────
@@ -113,7 +123,7 @@ def fetch_github_tags(repo):
 
     stable_tag = next((t for t in tags if not PRERELEASE_RE.search(t)), None)
     pre_tag = next((t for t in tags if PRERELEASE_RE.search(t)), None)
-    if stable_tag and pre_tag and version_key(parse_version(pre_tag)) <= version_key(parse_version(stable_tag)):
+    if stable_tag and pre_tag and release_line(pre_tag) <= release_line(stable_tag):
         pre_tag = None
 
     def describe(tag):
