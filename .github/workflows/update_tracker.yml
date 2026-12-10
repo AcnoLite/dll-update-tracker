@@ -43,5 +43,12 @@ jobs:
             echo "No changes to commit"
           else
             git commit -m "chore: update DLL tracker versions [skip ci]"
-            git push
+            # main may have moved during the fetch (several minutes): replay
+            # the commit on top of it instead of losing the run. A conflict
+            # (someone edited the same lines of tracker.json) fails the job.
+            for attempt in 1 2 3; do
+              git push && exit 0
+              git pull --rebase origin main || { git rebase --abort; exit 1; }
+            done
+            exit 1
           fi

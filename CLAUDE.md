@@ -29,7 +29,7 @@ Unit tests for `fetch_versions.py` live in `tests/` (stdlib `unittest`, network 
 ## Rules that matter
 
 - **Never edit `README.md` by hand.** It is fully overwritten by `generate_readme.py`. To change its layout, edit that script. The header and the "Update" section are hardcoded there too.
-- **CI commits directly to `main`.** `.github/workflows/update_tracker.yml` runs every Monday at 08:00 UTC (and on manual dispatch). It runs both scripts, then commits `data/tracker.json` and `README.md` as `github-actions[bot]` with the message `chore: update DLL tracker versions [skip ci]`. Most of the git history is these commits. Expect `main` to move under you, and expect conflicts on those two files.
+- **CI commits directly to `main`.** `.github/workflows/update_tracker.yml` runs every Monday at 08:00 UTC (and on manual dispatch). It runs both scripts, then commits `data/tracker.json` and `README.md` as `github-actions[bot]` with the message `chore: update DLL tracker versions [skip ci]`. If `main` moved during the run, the job rebases its commit on it and retries the push (a conflict fails the job). Most of the git history is these commits. Expect `main` to move under you, and expect conflicts on those two files.
 - To add or modify a tracked SDK, edit `entries` in `data/tracker.json`. `CONTRIBUTING.md` documents the entry schema and the source types.
 
 ## Fetch logic (`fetch_versions.py`)
