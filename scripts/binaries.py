@@ -56,19 +56,26 @@ class RemoteFile(io.RawIOBase):
         self.pos = 0
         self.bytes_fetched = 0
         # Probe one byte: resolves redirects (release assets point to signed
-        # URLs) and returns the total size in Content-Range.
+        # URLs) and returns the total size in Content-Range. Streamed, so a
+        # server that ignores Range and answers 200 is not downloaded whole.
         resp = net.SESSION.get(url, headers={**self.headers, "Range": "bytes=0-0"},
-                               timeout=net.TIMEOUT, allow_redirects=True)
-        if resp.status_code != 206:
-            resp.raise_for_status()
-            raise BinaryError(f"{url} does not support range requests (HTTP {resp.status_code})")
-        content_range = resp.headers.get("Content-Range", "")
-        match = re.prefixmatch(r"bytes \d+-\d+/(\d+)", content_range)
-        if not match:
-            raise BinaryError(f"{url}: unexpected Content-Range {content_range!r}")
-        self.size = int(match.group(1))
-        self.url = resp.url
-        self.last_modified = _http_date(resp.headers.get("Last-Modified"))
+                               timeout=net.TIMEOUT, allow_redirects=True, stream=True)
+        try:
+            if resp.status_code != 206:
+                resp.raise_for_status()
+                raise BinaryError(f"{url} does not support range requests (HTTP {resp.status_code})")
+            content_range = resp.headers.get("Content-Range", "")
+            match = re.prefixmatch(r"bytes \d+-\d+/(\d+)", content_range)
+            if not match:
+                raise BinaryError(f"{url}: unexpected Content-Range {content_range!r}")
+            self.size = int(match.group(1))
+            self.url = resp.url
+            last_modified = resp.headers.get("Last-Modified")
+            self.last_modified = _http_date(last_modified)
+            # Changes whenever the server publishes a different file.
+            self.validator = f"{resp.headers.get('ETag') or last_modified or ''}:{self.size}"
+        finally:
+            resp.close()
 
     def readable(self):
         return True
@@ -228,27 +235,32 @@ def _record(version, source, key, date=None):
     return {"version": version, "date": date, "source": source, "key": key}
 
 
-def _github_file_date(repo, path):
-    commits = net.github_json(f"/repos/{repo}/commits", params={"path": path, "per_page": 1})
+def _github_file_date(repo, path, ref):
+    params = {"path": path, "per_page": 1}
+    if ref != "HEAD":
+        params["sha"] = ref
+    commits = net.github_json(f"/repos/{repo}/commits", params=params)
     if commits:
         return commits[0]["commit"]["committer"]["date"][:10]
     return None
 
 
-def _github_file_version(repo, path):
-    url = f"https://raw.githubusercontent.com/{repo}/HEAD/{path}"
+def _github_file_version(repo, path, ref):
+    """Read the file at ``ref``: the same tree the blob sha (the cache key) came from."""
+    url = f"https://raw.githubusercontent.com/{repo}/{ref}/{path}"
     raw, f = open_remote(url)
     head = f.read(len(LFS_POINTER_PREFIX))
     if head.startswith(LFS_POINTER_PREFIX):
         # Stored with Git LFS: the real file is served from media.githubusercontent.com.
-        raw, f = open_remote(f"https://media.githubusercontent.com/media/{repo}/HEAD/{path}")
+        raw, f = open_remote(f"https://media.githubusercontent.com/media/{repo}/{ref}/{path}")
     return _version_or_skip(f, path), raw.bytes_fetched
 
 
 def fetch_github_files(locator, previous):
     repo = locator["repo"]
+    ref = locator.get("ref", "HEAD")
     match = _matcher(locator)
-    tree = net.github_json(f"/repos/{repo}/git/trees/{locator.get('ref', 'HEAD')}",
+    tree = net.github_json(f"/repos/{repo}/git/trees/{ref}",
                            params={"recursive": "1"})
     if tree.get("truncated"):
         print(f"    [!] {repo}: git tree truncated, some files may be missed", file=sys.stderr)
@@ -266,11 +278,11 @@ def fetch_github_files(locator, previous):
         if cached and cached.get("key") == key:
             found[name] = cached
             continue
-        version, fetched = _github_file_version(repo, item["path"])
+        version, fetched = _github_file_version(repo, item["path"], ref)
         if not version:
             continue
         print(f"    [dll] {name} = {version} ({fetched // 1024} KB read)", file=sys.stderr)
-        found[name] = _record(version, source, key, _github_file_date(repo, item["path"]))
+        found[name] = _record(version, source, key, _github_file_date(repo, item["path"], ref))
     return found
 
 
@@ -382,15 +394,19 @@ def fetch_nuget_package(locator, previous):
 def fetch_url_archive(locator, previous):
     url = locator["url"]
     match = _matcher(locator)
-    key = _archive_key(f"url:{url}", locator)
+    # A vendor URL can serve a new file under the same name ("latest.zip"):
+    # the one-byte probe's validator (ETag or Last-Modified, plus size) goes
+    # into the key, so a replaced archive is read again.
+    remote = _LazyRemote(url)
+    remote.open()
+    key = _archive_key(f"url:{url}|{remote.raw.validator}", locator)
     cached = _reuse_if_unchanged(previous, key)
     if cached:
         return cached
 
-    remote = _LazyRemote(url)
     found = _versions_from_zip(remote.open, match, f"url-archive:{url}", key, None)
     # The vendor's Last-Modified is the closest thing to a release date.
-    date = remote.raw.last_modified if remote.raw else None
+    date = remote.raw.last_modified
     for record in found.values():
         record["date"] = date
     print(f"    [dll] {url}: {len(found)} DLL(s), {remote.bytes_fetched // 1024} KB read", file=sys.stderr)

@@ -66,18 +66,21 @@ class PeVersionTest(unittest.TestCase):
 class FakeRangeServer:
     """Answers SESSION.get with 206 slices of one in-memory file."""
 
-    def __init__(self, data):
+    def __init__(self, data, extra_headers=None):
         self.data = data
+        self.extra_headers = extra_headers or {}
         self.requests = 0
+        self.urls = []
 
     def get(self, url, headers=None, **kwargs):
         self.requests += 1
+        self.urls.append(url)
         start, end = map(int, re.prefixmatch(r"bytes=(\d+)-(\d+)", headers["Range"]).groups())
         resp = mock.Mock()
         resp.status_code = 206
         resp.url = url
         resp.content = self.data[start:end + 1]
-        resp.headers = {"Content-Range": f"bytes {start}-{end}/{len(self.data)}"}
+        resp.headers = {"Content-Range": f"bytes {start}-{end}/{len(self.data)}", **self.extra_headers}
         return resp
 
 
@@ -120,6 +123,9 @@ class RemoteFileTest(unittest.TestCase):
         with mock.patch.object(binaries.net, "SESSION", session):
             with self.assertRaises(binaries.BinaryError):
                 binaries.RemoteFile("https://example.test/file")
+        # The probe is streamed and closed: a 200 body is never downloaded.
+        self.assertTrue(session.get.call_args.kwargs["stream"])
+        resp.close.assert_called_once()
 
 
 class ZipTest(unittest.TestCase):
@@ -211,6 +217,48 @@ class FetchDllVersionsTest(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(found["renderdoc.dll"]["version"], "1.47.0.0")
         self.assertTrue(found["renderdoc.dll"]["key"].startswith("url:https://renderdoc.org/stable/1.47/RenderDoc_1.47_64.zip|"))
+
+    def test_replaced_url_archive_is_read_again(self):
+        # A vendor "latest.zip" keeps its URL: the ETag tells the files apart.
+        locator = {"type": "url-archive", "url": "https://vendor.test/latest.zip", "path_regex": r".*\.dll"}
+        old = make_zip({"sdk.dll": make_pe((1, 0, 0, 0))})
+        new = make_zip({"sdk.dll": make_pe((2, 0, 0, 0))})
+        binaries._RUN_CACHE.clear()
+        with mock.patch.object(binaries.net, "SESSION", FakeRangeServer(old, {"ETag": '"v1"'})):
+            first, _ = binaries.fetch_dll_versions([locator], {})
+        binaries._RUN_CACHE.clear()
+        with mock.patch.object(binaries.net, "SESSION", FakeRangeServer(new, {"ETag": '"v2"'})):
+            second, errors = binaries.fetch_dll_versions([locator], first)
+        self.assertEqual(errors, [])
+        self.assertEqual(second["sdk.dll"]["version"], "2.0.0.0")
+
+    def test_unchanged_url_archive_costs_only_the_probe(self):
+        locator = {"type": "url-archive", "url": "https://vendor.test/latest.zip", "path_regex": r".*\.dll"}
+        archive = make_zip({"sdk.dll": make_pe((1, 0, 0, 0))})
+        binaries._RUN_CACHE.clear()
+        with mock.patch.object(binaries.net, "SESSION", FakeRangeServer(archive, {"ETag": '"v1"'})):
+            previous, _ = binaries.fetch_dll_versions([locator], {})
+        binaries._RUN_CACHE.clear()
+        server = FakeRangeServer(archive, {"ETag": '"v1"'})
+        with mock.patch.object(binaries.net, "SESSION", server):
+            found, _ = binaries.fetch_dll_versions([locator], previous)
+        self.assertEqual(found, previous)
+        self.assertEqual(server.requests, 1)
+
+    def test_github_file_is_read_at_the_locator_ref(self):
+        # The blob sha (the cache key) comes from the ref's tree: the bytes must too.
+        tree = {"tree": [{"type": "blob", "path": "bin/sdk.dll", "sha": "ccc"}]}
+        dated = [{"commit": {"committer": {"date": "2026-11-01T00:00:00Z"}}}]
+        locator = {"type": "github-file", "repo": "o/r", "ref": "v2", "path_regex": r"bin/.*\.dll"}
+        server = FakeRangeServer(make_pe((2, 0, 0, 0)))
+        with mock.patch.object(binaries.net, "github_json", side_effect=[tree, dated]) as api, \
+             mock.patch.object(binaries.net, "SESSION", server):
+            found, errors = binaries.fetch_dll_versions([locator], {})
+        self.assertEqual(errors, [])
+        self.assertEqual(found["sdk.dll"]["version"], "2.0.0.0")
+        self.assertEqual(server.urls[0], "https://raw.githubusercontent.com/o/r/v2/bin/sdk.dll")
+        self.assertEqual(api.call_args_list[0].args[0], "/repos/o/r/git/trees/v2")
+        self.assertEqual(api.call_args_list[1].kwargs["params"]["sha"], "v2")
 
     def test_url_template_without_version_is_reported(self):
         locator = {"type": "url-archive", "url": "https://x/{version}.zip", "path_regex": ".*"}

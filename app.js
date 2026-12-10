@@ -371,10 +371,12 @@ function renderRow(entry, query = '') {
    recent releases feed must always land somewhere. */
 function goToSdk(hash) {
   if (!hash.startsWith('#sdk-')) return false;
-  let row = document.getElementById(decodeURIComponent(hash.slice(1)));
+  let id;
+  try { id = decodeURIComponent(hash.slice(1)); } catch { return false; /* malformed %-escape */ }
+  let row = document.getElementById(id);
   if (!row) {
     resetFilters();
-    row = document.getElementById(decodeURIComponent(hash.slice(1)));
+    row = document.getElementById(id);
   }
   if (!row) return false;
   if (location.hash !== hash) {
@@ -439,7 +441,9 @@ async function init() {
     const res = await fetch('data/tracker.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
     const data = await res.json();
-    allEntries = data.entries || [];
+    // An entry with no vendor, or one without a group, is listed under Other
+    // (as in the README) instead of being hidden by the vendor filter.
+    allEntries = (data.entries || []).map(e => (Object.hasOwn(VENDOR_META, e.vendor) ? e : { ...e, vendor: 'other' }));
 
     if (!initialized) {
       initialized = true;
